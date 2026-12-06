@@ -147,6 +147,7 @@ static const sljit_u8 freg_map[SLJIT_NUMBER_OF_FLOAT_REGISTERS + 3] = {
 #define ORN		0xaa200000
 #define ORR		0xaa000000
 #define ORR_v		0x0ea01c00
+#define PACIASP		0xd503233f
 #define ORRI		0xb2000000
 #define RBIT		0xdac00000
 #define RET		0xd65f0000
@@ -1295,6 +1296,10 @@ SLJIT_API_FUNC_ATTRIBUTE sljit_s32 sljit_emit_enter(struct sljit_compiler *compi
 
 	local_size = (local_size + saved_regs_size + 0xf) & ~0xf;
 	compiler->local_size = local_size;
+
+#ifdef __ARM_FEATURE_PAC_DEFAULT
+	FAIL_IF(push_inst(compiler, PACIASP);
+#endif
 
 	if (local_size <= 512) {
 		FAIL_IF(push_inst(compiler, STP_PRE | RT(TMP_FP) | RT2(TMP_LR)
