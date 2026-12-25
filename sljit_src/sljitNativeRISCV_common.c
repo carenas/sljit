@@ -4680,15 +4680,24 @@ SLJIT_API_FUNC_ATTRIBUTE sljit_s32 sljit_emit_simd_sign(struct sljit_compiler *c
 		FAIL_IF(sljit_emit_vsetivli_size(compiler, 2, 2));
 	FAIL_IF(push_inst(compiler, VMV_XS | RD(dst_r) | VRS2(TMP_VREG1)));
 
-	if (lanes <= 8)
+	if (lanes <= 4 && RISCV_HAS_COMPRESSED(200) && C_IS_R3(dst_r))
+		FAIL_IF(push_inst16(compiler, C_ANDI | C_RS1_R3(dst_r) | C_IMM_I((1 << lanes) - 1)));
+	else if (lanes <= 8)
 		FAIL_IF(push_inst(compiler, ANDI | RD(dst_r) | RS1(dst_r) | IMM_I((1 << lanes) - 1)));
 	else if (lanes == 16 && RISCV_HAS_BITMANIP_B(93))
 		FAIL_IF(push_inst(compiler, ZEXTH | RD(dst_r) | RS1(dst_r)));
 	else if (lanes < (sljit_s32)(SSIZE_OF(sw) << 3)) {
 		sljit_s32 shift = (sljit_s32)(SSIZE_OF(sw) << 3) - lanes;
 
-		FAIL_IF(push_inst(compiler, SLLI | RD(dst_r) | RS1(dst_r) | IMM_I((sljit_ins)shift)));
-		FAIL_IF(push_inst(compiler, SRLI | RD(dst_r) | RS1(dst_r) | IMM_I((sljit_ins)shift)));
+		if (RISCV_HAS_COMPRESSED(200))
+			FAIL_IF(push_inst16(compiler, C_SLLI | C_RD(dst_r) | C_IMM_I(shift)));
+		else
+			FAIL_IF(push_inst(compiler, SLLI | RD(dst_r) | RS1(dst_r) | IMM_I((sljit_ins)shift)));
+
+		if (RISCV_HAS_COMPRESSED(200) && C_IS_R3(dst_r))
+			FAIL_IF(push_inst16(compiler, C_SRLI | C_RS1_R3(dst_r) | C_IMM_I(shift)));
+		else
+			FAIL_IF(push_inst(compiler, SRLI | RD(dst_r) | RS1(dst_r) | IMM_I((sljit_ins)shift)));
 	}
 
 	if (dst & SLJIT_MEM)
