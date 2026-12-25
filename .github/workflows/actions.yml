@@ -59,6 +59,17 @@ jobs:
             qemu:
               target: riscv64-linux-user
               name: qemu-riscv64
+              args: -cpu max,rvv_ta_all_1s=true,rvv_ma_all_1s=true
+          - name: riscv64 with vector
+            toolchain:
+              url: https://toolchains.bootlin.com/downloads/releases/toolchains/riscv64-lp64d/tarballs/riscv64-lp64d--glibc--stable-2024.05-1.tar.xz
+              name: riscv64-lp64d--glibc--stable-2024.05-1.tar.xz
+              CC: riscv64-buildroot-linux-gnu-gcc-13.3.0.br_real
+              CFLAGS: -march=rv64gcv
+            qemu:
+              target: riscv64-linux-user
+              name: qemu-riscv64
+              args: -cpu max,rvv_ta_all_1s=true,rvv_ma_all_1s=true
           - name: riscv64
             toolchain:
               url: https://toolchains.bootlin.com/downloads/releases/toolchains/riscv64-lp64d/tarballs/riscv64-lp64d--glibc--stable-2024.05-1.tar.xz
@@ -77,6 +88,16 @@ jobs:
             qemu:
               target: riscv32-linux-user
               name: qemu-riscv32
+          - name: riscv32 with vector
+            toolchain:
+              url: https://toolchains.bootlin.com/downloads/releases/toolchains/riscv32-ilp32d/tarballs/riscv32-ilp32d--glibc--stable-2024.05-1.tar.xz
+              name: riscv32-ilp32d--glibc--stable-2024.05-1.tar.xz
+              CC: riscv32-buildroot-linux-gnu-gcc-13.3.0.br_real
+              CFLAGS: -march=rv32gcv
+            qemu:
+              target: riscv32-linux-user
+              name: qemu-riscv32
+              args: -cpu max,rvv_ta_all_1s=true,rvv_ma_all_1s=true
           - name: riscv32
             toolchain:
               url: https://toolchains.bootlin.com/downloads/releases/toolchains/riscv32-ilp32d/tarballs/riscv32-ilp32d--glibc--stable-2024.05-1.tar.xz
@@ -134,7 +155,7 @@ jobs:
         env:
           EXPECT: ${{ matrix.arch.expect }}
         run: |
-          ./qemu-10.2.4/build/${{ matrix.arch.qemu.name }} ./bin/sljit_test -v | tee test.log
+          ./qemu-10.2.4/build/${{ matrix.arch.qemu.name }} ${{ matrix.arch.qemu.args }} ./bin/sljit_test -v | tee test.log
           test "${PIPESTATUS[0]}" -eq 0
           if [ -n "$EXPECT" ]; then
             grep -qF "($EXPECT)" test.log

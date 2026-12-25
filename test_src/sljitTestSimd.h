@@ -2101,7 +2101,7 @@ static void test_simd7(void)
 	memset(buf + 128, 0, 8);
 	memset(buf + 136, 255, 8);
 
-	init_simd_sign(buf + 144, 8, 1, 0x45);
+	init_simd_sign(buf + 144, 8, 1, 0xc5);
 	init_simd_sign(buf + 152, 8, 2, 0x9);
 	init_simd_sign(buf + 160, 8, 4, 0x1);
 
@@ -2224,7 +2224,7 @@ static void test_simd7(void)
 	FAILED(resw[5] != LITTLE_BIG(0xff00, 0xff), "test_simd7 case 10 failed\n");
 
 	if (supported[0]) {
-		FAILED(resw[6] != 0x45, "test_simd7 case 11 failed\n");
+		FAILED(resw[6] != 0xc5, "test_simd7 case 11 failed\n");
 		FAILED(res32[4] != 0x9, "test_simd7 case 12 failed\n");
 		FAILED(resw[7] != 0x1, "test_simd7 case 13 failed\n");
 	}
